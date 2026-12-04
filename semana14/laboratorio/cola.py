@@ -22,6 +22,11 @@ def nombre_nodo():
     return os.environ.get("NOMBRE_NODO") or socket.gethostname()[:6]
 
 
+def nombre_cola(nombre):
+    """Normaliza y devuelve el nombre de la cola."""
+    return str(nombre).strip()
+
+
 def log(*partes):
     hora = time.strftime("%H:%M:%S")
     print(f"[{hora}] [{nombre_nodo()}]", *partes, flush=True)

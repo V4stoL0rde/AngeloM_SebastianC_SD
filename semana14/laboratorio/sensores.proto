@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package sensores;
+
+service ControlSensores {
+  rpc Leer (LeerRequest) returns (SensorResponse);
+  rpc Listar (ListarRequest) returns (ListarResponse);
+}
+
+message LeerRequest {
+  string sensor = 1;
+}
+
+message ListarRequest {}
+
+message SensorResponse {
+  string sensor = 1;
+  string valor = 2;
+}
+
+message ListarResponse {
+  map<string, string> sensores = 1;
+}

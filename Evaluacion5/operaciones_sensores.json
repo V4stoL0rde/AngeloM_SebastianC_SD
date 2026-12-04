@@ -1,0 +1,53 @@
+{
+  "94463c91-5aa1-4c22-a1c8-552c57c573a3": {
+    "id_solicitud": "94463c91-5aa1-4c22-a1c8-552c57c573a3",
+    "op": "ACTUALIZAR",
+    "args": [
+      "temperatura",
+      "28.0"
+    ],
+    "estado": "COMPLETADA",
+    "creado_en": 1796395564.838498,
+    "actualizado_en": 1796395564.8661265,
+    "resultado": {
+      "sensor": "temperatura",
+      "valor": "28.0"
+    },
+    "error": null,
+    "duplicados_ignorados": 0
+  },
+  "19677a99-fec6-4f0d-888f-4f71337c17ac": {
+    "id_solicitud": "19677a99-fec6-4f0d-888f-4f71337c17ac",
+    "op": "ACTUALIZAR",
+    "args": [
+      "jaula_2_temperatura",
+      "27.5"
+    ],
+    "estado": "COMPLETADA",
+    "creado_en": 1796396955.333746,
+    "actualizado_en": 1796396955.3619113,
+    "resultado": {
+      "sensor": "jaula_2_temperatura",
+      "valor": "27.5"
+    },
+    "error": null,
+    "duplicados_ignorados": 0
+  },
+  "63ae9aed-d858-4a20-b12b-d0f01aa51793": {
+    "id_solicitud": "63ae9aed-d858-4a20-b12b-d0f01aa51793",
+    "op": "ACTUALIZAR",
+    "args": [
+      "jaula_3_temperatura",
+      "23.1"
+    ],
+    "estado": "COMPLETADA",
+    "creado_en": 1796398764.8146026,
+    "actualizado_en": 1796398764.8396683,
+    "resultado": {
+      "sensor": "jaula_3_temperatura",
+      "valor": "23.1"
+    },
+    "error": null,
+    "duplicados_ignorados": 0
+  }
+}

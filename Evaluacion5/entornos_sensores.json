@@ -1,0 +1,29 @@
+{
+  "jaula_1": {
+    "tipo": "jaula",
+    "sensores": {
+      "temperatura": "jaula_1_temperatura",
+      "humedad": "jaula_1_humedad",
+      "presion": "jaula_1_presion",
+      "co2": "jaula_1_co2"
+    }
+  },
+  "jaula_2": {
+    "tipo": "jaula",
+    "sensores": {
+      "temperatura": "jaula_2_temperatura",
+      "humedad": "jaula_2_humedad",
+      "presion": "jaula_2_presion",
+      "co2": "jaula_2_co2"
+    }
+  },
+  "jaula_3": {
+    "tipo": "jaula",
+    "sensores": {
+      "temperatura": "jaula_3_temperatura",
+      "humedad": "jaula_3_humedad",
+      "presion": "jaula_3_presion",
+      "co2": "jaula_3_co2"
+    }
+  }
+}

@@ -1,0 +1,115 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: sd_nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api1
+      - api2
+    networks: [sd_net]
+
+  api1:
+    build: {context: ., dockerfile: Dockerfile.ev5}
+    container_name: sd_api1
+    command: uvicorn api:app --host 0.0.0.0 --port 8000
+    environment:
+      GRPC_HOST: grpc_server
+      GRPC_PUERTO: "50051"
+      GRPC_DEADLINE_SEG: "${GRPC_DEADLINE_SEG:-3.0}"
+      RABBIT_HOST: rabbitmq
+      RABBIT_PUERTO: "5672"
+      COLA: ${COLA:-operaciones_sensores}
+      EXCHANGE_EVENTOS: ${EXCHANGE_EVENTOS:-eventos}
+      ESTADO_ARCHIVO: /app/estado_sensores.json
+      OPERACIONES_ARCHIVO: /app/operaciones_sensores.json
+    volumes: ["./:/app"]
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+      grpc_server: {condition: service_started}
+    networks: [sd_net]
+
+  api2:
+    build: {context: ., dockerfile: Dockerfile.ev5}
+    container_name: sd_api2
+    command: uvicorn api:app --host 0.0.0.0 --port 8000
+    environment:
+      GRPC_HOST: grpc_server
+      GRPC_PUERTO: "50051"
+      GRPC_DEADLINE_SEG: "${GRPC_DEADLINE_SEG:-3.0}"
+      RABBIT_HOST: rabbitmq
+      RABBIT_PUERTO: "5672"
+      COLA: ${COLA:-operaciones_sensores}
+      EXCHANGE_EVENTOS: ${EXCHANGE_EVENTOS:-eventos}
+      ESTADO_ARCHIVO: /app/estado_sensores.json
+      OPERACIONES_ARCHIVO: /app/operaciones_sensores.json
+    volumes: ["./:/app"]
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+      grpc_server: {condition: service_started}
+    networks: [sd_net]
+
+  grpc_server:
+    build: {context: ., dockerfile: Dockerfile.ev5}
+    container_name: sd_grpc_server
+    command: python servidor_grpc.py
+    environment:
+      GRPC_PUERTO: "50051"
+      SIMULAR_DEMORA_SEG: "${SIMULAR_DEMORA_SEG:-0}"
+      ESTADO_ARCHIVO: /app/estado_sensores.json
+    volumes: ["./:/app"]
+    networks: [sd_net]
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: sd_rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [sd_net]
+
+  worker:
+    build: {context: ., dockerfile: Dockerfile.ev5}
+    container_name: sd_worker
+    command: python worker_ev5.py
+    environment:
+      PREFETCH: "${PREFETCH:-1}"
+      SIMULAR_PROCESO_SEG: "${SIMULAR_PROCESO_SEG:-0}"
+      RABBIT_HOST: rabbitmq
+      RABBIT_PUERTO: "5672"
+      COLA: ${COLA:-operaciones_sensores}
+      EXCHANGE_EVENTOS: ${EXCHANGE_EVENTOS:-eventos}
+      ESTADO_ARCHIVO: /app/estado_sensores.json
+      OPERACIONES_ARCHIVO: /app/operaciones_sensores.json
+    volumes: ["./:/app"]
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+    networks: [sd_net]
+
+  auditoria:
+    build: {context: ., dockerfile: Dockerfile.ev5}
+    container_name: sd_auditoria
+    command: python suscriptor.py
+    environment:
+      NOMBRE: auditoria
+      CLAVES: "#"
+      COLA: auditoria
+      EXCHANGE: ${EXCHANGE_EVENTOS:-eventos}
+      RABBIT_HOST: rabbitmq
+      RABBIT_PUERTO: "5672"
+    volumes: ["./:/app"]
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+    profiles: ["herramientas"]
+    networks: [sd_net]
+
+networks:
+  sd_net:
+    name: sd_net
