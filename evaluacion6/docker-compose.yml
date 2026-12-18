@@ -1,0 +1,101 @@
+services:
+  nombres:
+    build: .
+    container_name: sd_nombres
+    command: python -m Pyro5.nameserver -n nombres -p 9090 -x
+    networks: [sd_net]
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: sd_rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [sd_net]
+
+  coordinador:
+    build: .
+    container_name: sd_coordinador
+    command: python coordinador.py
+    environment:
+      COORDINADOR_HOST: ${COORDINADOR_HOST:-coordinador}
+      COORDINADOR_PUERTO: ${COORDINADOR_PUERTO:-9101}
+      NOMBRES_HOST: ${NOMBRES_HOST:-nombres}
+      NOMBRES_PUERTO: ${NOMBRES_PUERTO:-9090}
+      EQUIPO: ${EQUIPO:-AngeloM_SebastianC}
+      ARRIENDO: ${ARRIENDO:-3.0}
+      TOKEN_ARCHIVO: /app/datos/fencing_token.json
+    volumes: ["./:/app"]
+    depends_on:
+      - nombres
+    restart: on-failure
+    networks: [sd_net]
+
+  servidor:
+    build: .
+    container_name: sd_servidor
+    command: python servidor_pyro.py
+    environment:
+      SERVIDOR_HOST: ${SERVIDOR_HOST:-servidor}
+      SERVIDOR_PUERTO: ${SERVIDOR_PUERTO:-9100}
+      NOMBRES_HOST: ${NOMBRES_HOST:-nombres}
+      NOMBRES_PUERTO: ${NOMBRES_PUERTO:-9090}
+      EQUIPO: ${EQUIPO:-AngeloM_SebastianC}
+      MODO: ${MODO:-single}
+      POR_VALOR: ${POR_VALOR:-0}
+      REREGISTRO: ${REREGISTRO:-0}
+      ESTADO_JAULAS_ARCHIVO: /app/datos/estado_jaulas.json
+    volumes: ["./:/app"]
+    depends_on:
+      - nombres
+      - coordinador
+    restart: on-failure
+    networks: [sd_net]
+
+  worker:
+    build: .
+    command: python worker.py
+    environment:
+      NOMBRES_HOST: ${NOMBRES_HOST:-nombres}
+      NOMBRES_PUERTO: ${NOMBRES_PUERTO:-9090}
+      EQUIPO: ${EQUIPO:-AngeloM_SebastianC}
+      RABBIT_HOST: ${RABBIT_HOST:-rabbitmq}
+      RABBIT_PUERTO: ${RABBIT_PUERTO:-5672}
+      COLA: ${COLA:-operaciones_sensores}
+      PREFETCH: ${PREFETCH:-1}
+      AUTO_ACK: ${AUTO_ACK:-0}
+      TRABAJO_SEG: ${TRABAJO_SEG:-0.2}
+    volumes: ["./:/app"]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      servidor:
+        condition: service_started
+    restart: on-failure
+    networks: [sd_net]
+
+  cliente:
+    build: .
+    container_name: sd_cliente
+    command: sleep infinity
+    environment:
+      NOMBRES_HOST: ${NOMBRES_HOST:-nombres}
+      NOMBRES_PUERTO: ${NOMBRES_PUERTO:-9090}
+      EQUIPO: ${EQUIPO:-AngeloM_SebastianC}
+      RABBIT_HOST: ${RABBIT_HOST:-rabbitmq}
+      RABBIT_PUERTO: ${RABBIT_PUERTO:-5672}
+      COLA: ${COLA:-operaciones_sensores}
+      ESTADO_JAULAS_ARCHIVO: /app/datos/estado_jaulas.json
+    volumes: ["./:/app"]
+    depends_on:
+      - servidor
+    networks: [sd_net]
+
+networks:
+  sd_net:
+    name: sd_net

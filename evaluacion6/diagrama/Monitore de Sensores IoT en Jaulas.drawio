@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Página-1" id="enqfvHo-bc6CC4FikUMr">
+    <mxGraphModel dx="1456" dy="803" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=18;fontStyle=1;fontColor=#0F172A;" value="Arquitectura Distribuida — Monitoreo de Sensores en Jaulas (Evaluación 6)" vertex="1">
+          <mxGeometry height="35" width="900" x="120" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=12;fontColor=#475569;" value="Equipo: AngeloM_SebastianC  |  Pyro5 + RabbitMQ + Coordinación (Lease &amp; Fencing Token)" vertex="1">
+          <mxGeometry height="22" width="900" x="120" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="sd_net" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#0D9488;strokeWidth=2;dashed=1;verticalAlign=top;align=left;spacingLeft=16;spacingTop=10;fontSize=13;fontStyle=1;fontColor=#0F766E;" value="Red Docker bridge: sd_net" vertex="1">
+          <mxGeometry height="630" width="1080" x="40" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="cliente" parent="sd_net" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0F2FE;strokeColor=#0284C7;strokeWidth=2;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;cliente&lt;/b&gt; (sd_cliente)&lt;hr/&gt;cliente.py (CLI)&lt;br/&gt;• encolar tareas&lt;br/&gt;• lote por referencia&lt;br/&gt;• falla-token / listar" vertex="1">
+          <mxGeometry height="120" width="180" x="40" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="nombres" parent="sd_net" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;nombres&lt;/b&gt; (sd_nombres)&lt;hr/&gt;Pyro5.nameserver&lt;br/&gt;Puerto: 9090&lt;br/&gt;• sd.AngeloM_SebastianC.jaulas&lt;br/&gt;• sd.AngeloM_SebastianC.coordinador" vertex="1">
+          <mxGeometry height="105" width="250" x="380" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="rabbitmq" parent="sd_net" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=2;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;rabbitmq&lt;/b&gt; (sd_rabbitmq)&lt;hr/&gt;rabbitmq:4-management&lt;br/&gt;AMQP: 5672 | UI: 15672&lt;br/&gt;Cola durable:&lt;br/&gt;&lt;i&gt;operaciones_sensores&lt;/i&gt;" vertex="1">
+          <mxGeometry height="120" width="210" x="170" y="412.5" as="geometry" />
+        </mxCell>
+        <mxCell id="workers_group" parent="sd_net" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#14B8A6;strokeWidth=1.5;dashed=1;verticalAlign=top;fontSize=11;fontStyle=1;fontColor=#0F766E;" value="Workers escalables (--scale worker=N)" vertex="1">
+          <mxGeometry height="175" width="230" x="440" y="425" as="geometry" />
+        </mxCell>
+        <mxCell id="worker1" parent="workers_group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0D9488;strokeWidth=1.5;fontSize=10;" value="&lt;b&gt;worker-1&lt;/b&gt; · worker.py&lt;br/&gt;prefetch=1 | ack manual&lt;br/&gt;dedup por id_solicitud" vertex="1">
+          <mxGeometry height="58" width="190" x="20" y="35" as="geometry" />
+        </mxCell>
+        <mxCell id="worker2" parent="workers_group" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#CCFBF1;strokeColor=#0D9488;strokeWidth=1.5;fontSize=10;" value="&lt;b&gt;worker-2&lt;/b&gt; · worker.py&lt;br/&gt;prefetch=1 | ack manual&lt;br/&gt;dedup por id_solicitud" vertex="1">
+          <mxGeometry height="58" width="190" x="20" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="servidor" parent="sd_net" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#7C3AED;strokeWidth=2;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;servidor&lt;/b&gt; (sd_servidor)&lt;hr/&gt;servidor_pyro.py · Puerto: 9100&lt;br/&gt;&lt;br/&gt;&lt;b&gt;ControlJaulas&lt;/b&gt; (entrada)&lt;br/&gt;&lt;b&gt;LoteLecturasJaula&lt;/b&gt; (por ref.)&lt;br/&gt;abrir → agregar → confirmar/cancelar" vertex="1">
+          <mxGeometry height="135" width="250" x="380" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="coordinador" parent="sd_net" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=2;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;coordinador&lt;/b&gt; (sd_coordinador)&lt;hr/&gt;coordinador.py · Puerto: 9101&lt;br/&gt;&lt;br/&gt;&lt;b&gt;CoordinadorJaulas&lt;/b&gt;&lt;br/&gt;Exclusión mutua centralizada&lt;br/&gt;Lease (3.0 s) + Fencing Token" vertex="1">
+          <mxGeometry height="135" width="260" x="760" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="persistencia" parent="sd_net" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#E2E8F0;strokeColor=#475569;strokeWidth=2;fontSize=11;align=center;verticalAlign=middle;" value="&lt;b&gt;Persistencia en disco (escritura atómica)&lt;/b&gt;&lt;br/&gt;/app/datos/estado_jaulas.json  (temperatura, oxígeno, salinidad + ultimo_token)&lt;br/&gt;/app/datos/fencing_token.json  (contador monotónico persistente)" vertex="1">
+          <mxGeometry height="95" width="255" x="780" y="425" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cli_ns" edge="1" parent="sd_net" source="cliente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#D97706;strokeWidth=1.5;fontSize=10;fontColor=#B45309;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" target="nombres" value="PYRONAME lookup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cli_srv" edge="1" parent="sd_net" source="cliente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=2;fontSize=10;fontColor=#5B21B6;exitX=1;exitY=0.4;entryX=0;entryY=0.5;" target="servidor" value="RPC Pyro5&#xa;(lote por ref.)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cli_mq" edge="1" parent="sd_net" source="cliente" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#EA580C;strokeWidth=2;fontSize=10;fontColor=#C2410C;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" target="rabbitmq" value="AMQP publish&#xa;(persistente)">
+          <mxGeometry relative="1" x="-0.3043" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_srv_ns" edge="1" parent="sd_net" source="servidor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#D97706;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#B45309;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="nombres" value="register">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_crd_ns" edge="1" parent="sd_net" source="coordinador" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#D97706;strokeWidth=1.5;dashed=1;fontSize=10;fontColor=#B45309;exitX=0.5;exitY=0;entryX=1;entryY=0.5;" target="nombres" value="register">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_srv_crd" edge="1" parent="sd_net" source="servidor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#DC2626;strokeWidth=2;fontSize=10;fontColor=#991B1B;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="coordinador" value="adquirir / liberar permiso&#xa;(token)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mq_wrk" edge="1" parent="sd_net" source="rabbitmq" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0D9488;strokeWidth=2;fontSize=10;fontColor=#0F766E;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="workers_group" value="consume&#xa;(JSON)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_wrk_srv" edge="1" parent="sd_net" source="workers_group" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=2;fontSize=10;fontColor=#5B21B6;exitX=0.35;exitY=0;entryX=0.75;entryY=1;" target="servidor" value="actualizar_coordinado()">
+          <mxGeometry relative="1" x="-0.3662" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="520" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_crd_db" edge="1" parent="sd_net" source="coordinador" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.5;fontSize=10;fontColor=#334155;exitX=0.6;exitY=1;entryX=0.55;entryY=0;" target="persistencia" value="guarda token">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_srv_db" edge="1" parent="sd_net" source="servidor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#475569;strokeWidth=1.5;fontSize=10;fontColor=#334155;exitX=1;exitY=0.85;entryX=0;entryY=0.3;" target="persistencia" value="os.replace() JSON">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="310" />
+              <mxPoint x="700" y="454" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
